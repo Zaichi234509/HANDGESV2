@@ -1,4 +1,6 @@
 import { HandLandmarker } from '@mediapipe/tasks-vision'
+import loaderPath from '@mediapipe/tasks-vision/vision_wasm_module_internal.js?url'
+import wasmPath from '@mediapipe/tasks-vision/vision_wasm_module_internal.wasm?url'
 import { CONFIG } from '../config'
 import type { RawHand, Side } from './types'
 
@@ -10,12 +12,14 @@ export interface LandmarkerInfo {
  * Loads the hand model from our own origin. Shared by the worker and the main-thread fallback.
  * MediaPipe normally injects a <script> tag or uses importScripts; importing the module build and
  * registering its factory ourselves works in every context, including module workers.
+ *
+ * The runtime files are imported as assets, so every build includes them whatever command starts it.
  */
 export async function createLandmarker(baseUrl: string, preferGpu: boolean) {
-  const loaderUrl = `${baseUrl}mediapipe/wasm/vision_wasm_module_internal.js`
+  const loaderUrl = new URL(loaderPath, baseUrl).href
   const wasm = {
     wasmLoaderPath: '',
-    wasmBinaryPath: `${baseUrl}mediapipe/wasm/vision_wasm_module_internal.wasm`,
+    wasmBinaryPath: new URL(wasmPath, baseUrl).href,
   }
   const factory = (await import(/* @vite-ignore */ loaderUrl)).default
 

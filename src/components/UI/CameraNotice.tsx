@@ -8,11 +8,12 @@ const PROBLEM: Partial<Record<CameraStatus, { title: string; body: string }>> = 
   busy: { title: 'The camera is in use', body: 'Close any other app or tab that’s using it, then try again.' },
   lost: { title: 'The camera disconnected', body: 'Reconnect it, then try again. Your settings are still here.' },
   unsupported: { title: 'This browser can’t track hands', body: 'Open the page over HTTPS in a current version of Chrome, Edge, Safari or Firefox.' },
-  error: { title: 'Hand tracking didn’t start', body: 'The tracking model failed to load or run. Check your connection, then try again.' },
+  error: { title: 'Hand tracking didn’t start', body: 'The tracking files couldn’t be loaded or run. Try again, or reload the page.' },
 }
 
 export function CameraNotice() {
   const status = useStore((s) => s.camera)
+  const detail = useStore((s) => s.cameraDetail)
   const { startCamera, startDemo } = useHandTracking()
   const problem = PROBLEM[status]
   if (!problem) return null
@@ -21,6 +22,7 @@ export function CameraNotice() {
       <div className="w-full max-w-md rounded-2xl border border-line bg-panel p-7">
         <h2 id="camera-problem" className="font-display text-2xl font-extrabold">{problem.title}</h2>
         <p id="camera-help" className="mt-2 text-mute">{problem.body}</p>
+        {status === 'error' && detail && <p className="mt-3 text-sm break-words text-mute">Reason: {detail}</p>}
         <div className="mt-6 flex flex-wrap gap-3">
           {status !== 'unsupported' && (
             <button autoFocus onClick={() => startCamera()} className="rounded-full bg-paper px-6 py-2.5 font-bold text-ink hover:bg-white">Try again</button>

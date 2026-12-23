@@ -22,14 +22,14 @@ export const audio = new AudioManager()
 
 export const tracking = new HandTrackingSystem({
   onFrame: (frame) => recognition.update(frame),
-  onStatus: (camera) => {
+  onStatus: (camera, detail) => {
     if (camera !== 'running') recognition.reset()
     else {
       recognition.facing = tracking.facing
       useStore.setState({ facing: tracking.facing })
       void refreshCameras()
     }
-    useStore.setState({ camera })
+    useStore.setState({ camera, cameraDetail: detail ?? null })
   },
 })
 
