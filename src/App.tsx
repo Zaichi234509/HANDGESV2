@@ -1,4 +1,5 @@
 import { Component, useEffect, useState, type ReactNode } from 'react'
+import { CameraExperience } from './components/Experience/CameraExperience'
 import { Experience } from './components/Experience/Experience'
 import { DebugOverlay } from './components/HandTracking/DebugOverlay'
 import { CameraNotice } from './components/UI/CameraNotice'
@@ -55,7 +56,7 @@ export function App() {
   return (
     <>
       <RenderBoundary>
-        <Experience />
+        {mode === 'camera' ? <CameraExperience /> : <Experience />}
       </RenderBoundary>
       {mode === 'start' ? <StartScreen /> : <Hud />}
       {mode === 'camera' && <CameraNotice />}

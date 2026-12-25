@@ -156,6 +156,7 @@ export class HandTrackingSystem {
     this.video = document.createElement('video')
     this.video.muted = true
     this.video.playsInline = true
+    this.video.autoplay = true
   }
 
   static get supported() {

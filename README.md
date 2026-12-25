@@ -20,8 +20,10 @@ Browsers only allow the camera on `localhost` or over HTTPS, so testing on a pho
 | Fist | Cancel |
 | Open palm | Idle |
 
+Camera mode shows the live video with the ability effects anchored to your hands. Developer mode additionally shows hand landmarks and timings (off by default).
+
 Without a camera: keys 1, 2 and 3 or the buttons, mouse or touch to steer, Space to release.
-Other keys: M sound, F full screen, D developer mode (camera image and hand landmarks, off by default).
+Other keys: M sound, F full screen, D developer mode (hand landmarks and timings, off by default).
 
 Thresholds, hold times, cooldowns and distances are all in `src/config.ts`.
 
