@@ -78,7 +78,7 @@ export function SettingsPanel() {
         <label className="flex items-start justify-between gap-4 border-t border-line pt-4">
           <span>
             <span className="block font-bold">Developer mode</span>
-            <span className="text-sm text-mute">Shows the camera image, hand landmarks and timings.</span>
+            <span className="text-sm text-mute">Shows hand landmarks and tracking diagnostics.</span>
           </span>
           <input type="checkbox" className="mt-1 size-5 accent-purple-tech" checked={debug} onChange={(e) => useStore.setState({ debug: e.target.checked })} />
         </label>

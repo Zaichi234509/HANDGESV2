@@ -3,7 +3,7 @@ import { useStore } from '../state/store'
 import { AbilityManager } from './AbilityManager'
 import { AudioManager } from './AudioManager'
 import { DemoInput } from './DemoInput'
-import { EnergySystem } from './EnergySystem'
+import { EnergySystem, type Viewport } from './EnergySystem'
 import { GestureRecognitionSystem } from './GestureRecognitionSystem'
 import { HandTrackingSystem } from './HandTrackingSystem'
 
@@ -48,7 +48,7 @@ async function refreshCameras() {
 }
 
 /** Advance the rules and the simulation by one rendered frame. */
-export function step(dt: number, view: { halfWidth: number; halfHeight: number }) {
+export function step(dt: number, view: Viewport) {
   const camera = useStore.getState().mode === 'camera'
   abilities.update(camera ? recognition.control : demo.update(dt), dt)
   energy.update(dt, view)

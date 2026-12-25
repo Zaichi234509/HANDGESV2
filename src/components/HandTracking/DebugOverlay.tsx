@@ -8,7 +8,7 @@ const BONES = [
 
 /**
  * Developer mode only. This component is not mounted unless debug is switched on, and it is the
- * only code in the app that draws the camera image or hand landmarks.
+ * only code in the app that draws hand landmarks or technical tracking information.
  */
 export function DebugOverlay() {
   const canvas = useRef<HTMLCanvasElement>(null)

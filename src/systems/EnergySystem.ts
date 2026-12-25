@@ -3,6 +3,7 @@ import { Color, MathUtils, Vector3 } from 'three'
 import type { AbilityId } from '../config'
 import { clamp, damp, lerp, ramp, smooth } from '../utils/math'
 import type { AbilityEvent, AbilityManager } from './AbilityManager'
+import { projectVideoPoint } from '../utils/videoProjection'
 
 /** Stage dimensions shared by the simulation and the scenery. */
 export const STAGE = {
@@ -64,10 +65,14 @@ export interface Wave {
 
 export type Cue = { type: 'collide' | 'launch' | 'impact'; ability: AbilityId }
 
-/** World-space size of the plane the orbs live on. */
+/** View dimensions for the scenery or the camera video's screen-space projection. */
 export interface Viewport {
   halfWidth: number
   halfHeight: number
+  /** Camera mode uses the video's normalized coordinates directly, without scenery edge clamps. */
+  screenSpace?: boolean
+  /** Intrinsic video width / height, used to account for object-fit: cover cropping. */
+  videoAspect?: number
 }
 
 const newOrb = (id: AbilityId): OrbVisual => ({
@@ -272,12 +277,14 @@ export class EnergySystem {
     const progress = purple.progress
     // Orbs shrink on narrow screens so two of them still fit.
     const fit = clamp(view.halfWidth / 3.6, 0.62, 1.1)
-    const place = (out: Vector3, s: { x: number; y: number; proximity: number }) =>
-      out.set(
-        clamp((s.x * 2 - 1) * 1.12, -0.93, 0.93) * view.halfWidth,
-        clamp((1 - s.y * 2) * 1.12, -0.8, 0.86) * view.halfHeight,
-        lerp(-0.6, 0.9, s.proximity),
-      )
+    const place = (out: Vector3, s: { x: number; y: number; proximity: number }) => {
+      const projected = view.screenSpace
+        ? projectVideoPoint(s.x, s.y, view.videoAspect ?? view.halfWidth / view.halfHeight, view.halfWidth / view.halfHeight)
+        : null
+      const x = projected ? projected.x * 2 - 1 : clamp((s.x * 2 - 1) * 1.12, -0.93, 0.93)
+      const y = projected ? 1 - projected.y * 2 : clamp((1 - s.y * 2) * 1.12, -0.8, 0.86)
+      return out.set(x * view.halfWidth, y * view.halfHeight, lerp(-0.6, 0.9, s.proximity))
+    }
 
     for (const id of ['blue', 'red'] as const) {
       const s = this.abilities[id]
