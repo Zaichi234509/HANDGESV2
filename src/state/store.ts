@@ -20,6 +20,8 @@ export interface AbilityView {
 export interface AppState {
   mode: 'start' | 'camera' | 'demo'
   camera: CameraStatus
+  /** Technical reason behind a tracking failure, shown so it can be reported. */
+  cameraDetail: string | null
   facing: Facing
   cameras: { id: string; label: string }[]
   cameraId: string | null
@@ -47,6 +49,7 @@ const savedQuality = saved('quality') as QualitySetting | null
 export const useStore = create<AppState>()(() => ({
   mode: 'start',
   camera: 'idle',
+  cameraDetail: null,
   facing: 'user',
   cameras: [],
   cameraId: null,

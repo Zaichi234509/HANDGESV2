@@ -17,7 +17,8 @@ export interface TrackingStats {
 
 interface Callbacks {
   onFrame: (frame: HandFrame) => void
-  onStatus: (status: CameraStatus) => void
+  /** `detail` is the underlying reason, for problems the status alone can't explain. */
+  onStatus: (status: CameraStatus, detail?: string) => void
 }
 
 /** Runs the model somewhere. One frame at a time; the caller drops frames while it is busy. */
@@ -104,8 +105,8 @@ async function createMainThreadEngine(preferGpu: boolean): Promise<Engine> {
   }
 }
 
-async function createEngine(): Promise<Engine> {
-  const preferGpu = hasRealGpu()
+async function createEngine(allowGpu: boolean): Promise<Engine> {
+  const preferGpu = allowGpu && hasRealGpu()
   if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined') {
     try {
       return await createWorkerEngine(preferGpu)
@@ -134,6 +135,8 @@ function statusFor(error: unknown): CameraStatus {
   }
 }
 
+const describe = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 200)
+
 /** Owns the camera, the model and the capture loop. Emits raw hands; interprets nothing. */
 export class HandTrackingSystem {
   readonly video: HTMLVideoElement
@@ -141,6 +144,8 @@ export class HandTrackingSystem {
   facing: Facing = 'user'
 
   private engine: Promise<Engine> | null = null
+  /** Cleared for good once the GPU has failed mid-run on this device. */
+  private allowGpu = true
   private stream: MediaStream | null = null
   /** Bumped on every start/stop so stale async work can tell it has been superseded. */
   private session = 0
@@ -159,7 +164,7 @@ export class HandTrackingSystem {
 
   /** Begin downloading the model before the camera is granted. */
   preload() {
-    this.engine ??= createEngine().catch((error) => {
+    this.engine ??= createEngine(this.allowGpu).catch((error) => {
       this.engine = null
       throw error
     })
@@ -207,7 +212,7 @@ export class HandTrackingSystem {
       if (session !== this.session) return
       console.error(error)
       this.stopStream()
-      onStatus(statusFor(error))
+      onStatus(statusFor(error), describe(error))
     }
   }
 
@@ -248,8 +253,23 @@ export class HandTrackingSystem {
         console.error(error)
         engine.dispose()
         this.engine = null
+        if (engine.delegate === 'GPU') {
+          // Some drivers accept the model and then fail on real frames. The CPU is slower but dependable.
+          this.allowGpu = false
+          try {
+            engine = await this.preload()
+            if (session !== this.session) return
+            this.stats.delegate = engine.delegate
+            this.stats.threaded = engine.threaded
+            failures = 0
+            continue
+          } catch (cpuError) {
+            if (session !== this.session) return
+            error = cpuError
+          }
+        }
         this.stop()
-        this.callbacks.onStatus('error')
+        this.callbacks.onStatus('error', describe(error))
         return
       }
     }
