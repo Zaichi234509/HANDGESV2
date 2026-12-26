@@ -80,6 +80,17 @@ describe('GestureRecognitionSystem', () => {
     expect(sys.control.right?.gesture).toBe('two')
   })
 
+  it('keeps a low-confidence second hand when the hands are close', () => {
+    const sys = new GestureRecognitionSystem()
+    play(sys, 0, 500, () => [
+      hand('point', 'left', 0.43, 0.5),
+      { ...hand('two', 'right', 0.57, 0.5), score: 0.11 },
+    ])
+    expect(sys.handCount).toBe(2)
+    expect(sys.control.left?.gesture).toBe('point')
+    expect(sys.control.right?.gesture).toBe('two')
+  })
+
   it('collapses a hand detected twice', () => {
     const sys = new GestureRecognitionSystem()
     play(sys, 0, 300, () => [hand('open', 'right', 0.5, 0.5), hand('open', 'left', 0.505, 0.5)])

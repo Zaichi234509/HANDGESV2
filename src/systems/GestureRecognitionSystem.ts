@@ -1,5 +1,6 @@
 import { CONFIG } from '../config'
-import { bestPose, dist, fingerScores, handScale, LM, poseConfidence } from '../utils/gestureDetection'
+import { bestPose, fingerScores, handScale, LM, poseConfidence } from '../utils/gestureDetection'
+import { dedupeHands } from '../utils/handMerging'
 import { HandSmoother } from '../utils/handSmoothing'
 import { clamp, damp, ramp } from '../utils/math'
 import type { ControlFrame, Facing, FingerScores, Gesture, HandFrame, HandIntent, RawHand, Side, Vec3 } from './types'
@@ -207,12 +208,5 @@ const centerOf = (hand: RawHand) => {
 }
 
 function dedupe(frame: HandFrame): RawHand[] {
-  const hands = frame.hands.filter((h) => h.landmarks.length === 21 && h.world.length === 21)
-  if (hands.length < 2) return hands
-  const [a, b] = hands
-  const ca = centerOf(a), cb = centerOf(b)
-  const palm = handScale(a.landmarks, a.world, frame.aspect) * dist(a.world[LM.wrist], a.world[LM.middleMcp])
-  const gap = Math.hypot((ca.x - cb.x) * frame.aspect, ca.y - cb.y) / Math.max(palm, 1e-4)
-  if (gap < CONFIG.tracking.duplicateDistance) return [a.score >= b.score ? a : b]
-  return [a, b]
+  return dedupeHands(frame.hands, frame.aspect)
 }
