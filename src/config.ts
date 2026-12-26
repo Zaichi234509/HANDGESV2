@@ -2,12 +2,8 @@
 export const CONFIG = {
   tracking: {
     maxHands: 2,
-    /**
-     * Lower than MediaPipe's 0.5 / 0.5 so the second hand, which Hollow Purple needs, is found sooner.
-     * On 18 composited two-hand frames this finds 29 of 36 hands against 25 at the default. It does not
-     * reject faces any better (both pairs mistook the same one for a hand); pose checks and hold times do that.
-     */
-    minDetectionConfidence: 0.15,
+    /** A permissive first pass helps find the second hand; pose checks reject false gestures. */
+    minDetectionConfidence: 0.1,
     minPresenceConfidence: 0.6,
     minTrackingConfidence: 0.5,
     /** Requested capture size. The model works on 192–224px crops, so more only costs latency. */
@@ -17,8 +13,6 @@ export const CONFIG = {
     smoothing: { minCutoff: 2.2, beta: 0.9, derivativeCutoff: 1 },
     /** A hand that vanishes for less than this keeps its last pose (motion blur, overlap). */
     lostGraceMs: 280,
-    /** Second detection closer than this (in palm lengths) is the same hand seen twice. */
-    duplicateDistance: 0.35,
   },
   gesture: {
     /** Confidence needed to start recognising a pose, and to keep it once recognised. */
